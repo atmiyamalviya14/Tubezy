@@ -1,0 +1,9 @@
+node_modules
+downloads
+worker
+.git
+.cloudflare
+.env
+*.log
+*.token
+.DS_Store

@@ -1,4 +1,7 @@
 node_modules/
 downloads/
+.cloudflare/
 .DS_Store
 *.log
+*.token
+
