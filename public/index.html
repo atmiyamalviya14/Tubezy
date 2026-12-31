@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tubezy — Studio Quality YouTube Downloader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
+
+    <div class="page-shell">
+      <header class="topbar">
+        <a href="/" class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"
+                stroke="#fff"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name-row">
+              <span class="brand-title">Tubezy</span>
+              <span class="brand-tag">SOURCE STUDIO</span>
+            </div>
+            <span class="brand-sub">Lossless Video &amp; Audio Extractor</span>
+          </div>
+        </a>
+
+        <div class="engine-status" id="engineStatus" title="Extractor and muxer status">
+          <span class="status-dot" id="engineStatusDot"></span>
+          <span id="engineStatusText">Checking engine...</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-kicker">
+            <span class="kicker-dot"></span>
+            <span>NATIVE 8K / 4K60 · ZERO RE-ENCODING</span>
+          </div>
+          <h1>Paste any YouTube link.<br />Save the true max quality.</h1>
+          <p>
+            Extracts the highest-resolution native video and audio streams directly from YouTube
+            and merges them losslessly into a ready-to-save file.
+          </p>
+        </section>
+
+        <section class="paste-dock">
+          <form id="urlForm" class="url-form" novalidate>
+            <div class="input-well">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <input
+                id="urlInput"
+                class="url-input"
+                type="url"
+                placeholder="https://www.youtube.com/watch?v=... or youtu.be/..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="YouTube video URL"
+              />
+              <div class="input-actions">
+                <button type="button" id="clearBtn" class="chip-btn hidden" title="Clear link">
+                  Clear
+                </button>
+                <button type="button" id="pasteBtn" class="chip-btn" title="Paste from clipboard">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect
+                      x="9"
+                      y="9"
+                      width="11"
+                      height="11"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                    <path
+                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    />
+                  </svg>
+                  Paste
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="inspectBtn" class="primary-btn">
+              <span id="inspectBtnText">Get Video</span>
+            </button>
+          </form>
+
+          <div class="dock-footer">
+            <div class="supported-chips">
+              <span>Supported:</span>
+              <code>watch</code>
+              <code>youtu.be</code>
+              <code>shorts</code>
+              <code>live</code>
+              <code>music</code>
+            </div>
+
+            <label class="switch-label">
+              <input type="checkbox" id="autoDownloadToggle" class="switch-input" checked />
+              <span class="switch-track" aria-hidden="true"></span>
+              <span>Auto-fetch on paste</span>
+            </label>
+          </div>
+        </section>
+
+        <div id="errorAlert" class="alert alert-error hidden" role="alert"></div>
+
+        <section id="videoCard" class="studio-card hidden" aria-live="polite">
+          <div class="studio-grid">
+            <div class="media-column">
+              <div class="thumb-frame">
+                <img id="videoThumb" src="" alt="Video thumbnail" />
+                <span id="thumbMaxBadge" class="badge-max">MAX</span>
+                <span id="videoDuration" class="badge-time">0:00</span>
+              </div>
+            </div>
+
+            <div class="details-column">
+              <div class="video-heading">
+                <h2 id="videoTitle" class="video-title"></h2>
+                <div class="video-meta">
+                  <span id="videoChannel" class="meta-author"></span>
+                  <span id="videoViews"></span>
+                  <span id="videoDate"></span>
+                </div>
+              </div>
+
+              <div class="specs-strip" id="specsStrip">
+                <div class="spec-tile">
+                  <span class="spec-label">Max Resolution</span>
+                  <span class="spec-val" id="specResolution">—</span>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Frame Rate</span>
+                  <span class="spec-val" id="specFps">—</span>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Codecs</span>
+                  <span class="spec-val" id="specCodecs">—</span>
+                </div>
+                <div class="spec-tile">
+                  <span class="spec-label">Est. Size</span>
+                  <span class="spec-val" id="specSize">—</span>
+                </div>
+              </div>
+
+              <div class="controls-row">
+                <div class="field">
+                  <label for="qualitySelect">Quality Preset</label>
+                  <select id="qualitySelect" class="select-control"></select>
+                </div>
+                <div class="field">
+                  <label for="containerSelect">Output Format</label>
+                  <select id="containerSelect" class="select-control">
+                    <option value="mp4" selected>MP4 (Universal)</option>
+                    <option value="mkv">MKV (Raw Lossless)</option>
+                    <option value="webm">WebM (VP9 / Opus)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="downloadBtn" class="primary-btn download-cta">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4 19.5h16"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <span id="downloadBtnText">Download Max Quality</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="progressCard" class="studio-card progress-card hidden" aria-live="polite">
+          <div class="progress-top">
+            <div class="progress-stage-wrap">
+              <span class="pulse-dot"></span>
+              <span id="progressStage" class="progress-stage">Preparing download...</span>
+            </div>
+            <span id="progressPct" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressBar" class="progress-fill"></div>
+          </div>
+          <div id="progressStats" class="progress-stats">
+            <span>Connecting to stream...</span>
+          </div>
+        </section>
+
+        <section id="readyCard" class="studio-card ready-card hidden" aria-live="polite">
+          <div class="ready-head">
+            <span class="ready-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20 6L9 17l-5-5"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Video Ready at Max Quality
+            </span>
+            <div id="readyMetaChips" class="meta-chips"></div>
+          </div>
+
+          <div id="mediaPreviewWrap" class="player-frame"></div>
+
+          <div class="ready-footer">
+            <a id="readyDownloadLink" class="save-cta" href="#" download>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <span id="readyDownloadText">Save Video File</span>
+            </a>
+            <span class="save-note">
+              Browser download begins automatically — or click here to save again anytime.
+            </span>
+          </div>
+        </section>
+
+        <section id="historySection" class="history-section hidden">
+          <div class="section-head">
+            <h2>Session Downloads</h2>
+            <span class="section-sub">Ready for instant preview or re-save</span>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
